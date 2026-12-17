@@ -4,34 +4,69 @@
 
 ---
 
-## Quick start
+## First-time setup
 
-1. Open `spikeinterface_pipeline.ipynb`
-2. **Set format and paths** — in the first cell, set `FORMAT` and point the matching path variable at your data
-3. **Check parameters** — in the second cell, review the sorter and filter settings, set `manual_probe_file` if your recording has no embedded geometry, and start with `test_duration_s = 3` for a quick test (use `None` for the full recording)
-4. **Kernel → Restart & Run All**
+You only need to do this once per computer.
 
-> Only the first two cells need editing. Everything else runs automatically, and all outputs land in `base_folder/`.
+**1. Install Miniconda** (a Python installer that keeps packages in separate environments)
+Download it from https://www.anaconda.com/download/success (Miniconda, Windows 64-bit) and install it with the default options.
+
+**2. Create an environment and install the packages**
+Open **Anaconda Prompt** from the Start menu and run these lines one at a time:
+
+```
+conda create -n spikeinterface python=3.11 -y
+conda activate spikeinterface
+pip install "spikeinterface[full]" probeinterface h5py neo pandas scipy matplotlib jupyterlab
+```
+
+**3. Install the spike sorter(s) you want to use** (in the same Anaconda Prompt, after `conda activate spikeinterface`):
+
+| Sorter | Install command | Notes |
+|---|---|---|
+| MountainSort 5 | `pip install mountainsort5` | Runs on CPU |
+| Tridesclous 2 / SpykingCircus 2 | *(nothing extra)* | Included in SpikeInterface |
+| KiloSort 4 | `pip install kilosort` | Needs an NVIDIA GPU — see the [Kilosort install guide](https://github.com/MouseLand/Kilosort#installation) for the GPU (PyTorch/CUDA) step |
+| HerdingSpikes | `pip install herdingspikes` | |
+
+**4. Optional extras**
+
+```
+pip install spikeinterface-gui      # interactive unit viewer
+pip install unitrefine              # automatic unit labelling / curation
+pip install phy                     # Phy curation GUI
+pip install figpack figpack-spike-sorting   # web-based sorting summary
+```
+
+**5. Start Jupyter**
+Every time you want to use the pipeline, open **Anaconda Prompt** and run:
+
+```
+conda activate spikeinterface
+cd "C:\path\to\spikeinterface_pipeline"
+jupyter lab
+```
+
+Jupyter opens in your browser. Double-click `spikeinterface_pipeline.ipynb` on the left to open it.
+
+> To check which sorters are installed, run `si.get_installed_sorters()` in a notebook cell after the imports cell.
 
 ---
 
-## Requirements
+## Quick start
 
-```
-spikeinterface[full]
-numpy  matplotlib  pandas  scipy  probeinterface
-h5py          # MCS .h5 files
-neo           # Open Ephys
-```
+1. Open `spikeinterface_pipeline.ipynb` in Jupyter (see *First-time setup*, step 5)
+2. **Set format and paths.** In the first editable cell, set `FORMAT` and point the matching path variable at your data
+3. **Check parameters.** In the second editable cell, review the sorter and filter settings, set `manual_probe_file` if your recording has no embedded geometry, and start with `test_duration_s = 3` for a quick test (use `None` for the full recording)
+4. **Run everything.** Use **Run → Restart Kernel and Run All Cells** (JupyterLab) or **Kernel → Restart & Run All** (classic Jupyter)
 
-**Spike sorters** (install separately): KiloSort 4, MountainSort 5, Tridesclous 2, SpykingCircus 2, HerdingSpikes.
-**Optional:** `spikeinterface_gui` for the interactive unit viewer, `unitrefine` for manual curation.
+> There are three editable cells at the top of the notebook. Usually you only need to change the first two. The third (`MODE`, see *Reuse existing results*) can stay on `'auto'`. Everything else runs automatically, and all outputs land in `base_folder/`.
 
 ---
 
 ## Configure
 
-Both editable cells are at the top of the notebook.
+The editable cells are at the top of the notebook: **(1)** format and paths, **(2)** parameters, **(3)** reuse mode (`MODE`).
 
 ### Format and paths
 
@@ -124,7 +159,7 @@ launch_figpack        = True   # figpack web-based sorting summary (needs: pip i
 
 The notebook can start from scratch or pick up from work that already exists — useful when a sorting or analyzer was already computed and you want to skip the slow steps.
 
-Set `MODE` in the third editable cell:
+Set `MODE` in the third editable cell (leaving it on `'auto'` is fine in most cases):
 
 | Mode | What it does | Typical time |
 |---|---|---|
@@ -200,7 +235,9 @@ spikeinterface_gui.run_mainwindow(analyzer)
 - Short recording (< 1 min): `presence_ratio` is NaN — skipped automatically, not the issue
 - Very noisy data: try loosening `amplitude_cutoff_thresh` (e.g. `0.2`) or `isi_violations_ratio_thresh` (e.g. `2.0`)
 
-**Sorter not found** — check `si.get_installed_sorters()`.
+**Sorter not found** — check `si.get_installed_sorters()`, and install the missing sorter as shown in *First-time setup*, step 3. Make sure Jupyter was started from the `spikeinterface` environment (`conda activate spikeinterface` before `jupyter lab`).
+
+**`ModuleNotFoundError`** — a package is missing from the environment. Close Jupyter, run `conda activate spikeinterface`, then `pip install <package name>`, and restart Jupyter.
 
 **Dummy probe used** — the PROBE SETUP cell reports a dummy probe when no geometry was found. Set `manual_probe_file` and re-run from the LOAD cell.
 
